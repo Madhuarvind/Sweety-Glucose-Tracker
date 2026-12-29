@@ -75,6 +75,16 @@ npm run build
 
 If the test database already exists, skip createdb. For native PostgreSQL create sweety_test using your local database admin. Integration tests create and drop only their own randomly named schema, not the main application tables. For pure helper tests without PostgreSQL or npm dependencies, run `node --test server/tests/dates.test.js`.
 
+For optional automated browser verification, use a **disposable, freshly seeded** app database (the browser test adds and deletes a reading and creates a test user). Stop other app instances first:
+
+```sh
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, the Verify Sweety workflow runs the backend tests, builds the frontend, seeds an isolated database, runs the browser flow and uploads screenshots and the generated lockfile as downloadable artifacts.
+
 See [test cases](docs/Test-Cases.md) and the [demo checklist](docs/Demo-Checklist.md). Test cases are not proof of a passing run; check the actual terminal/CI output.
 
 ## Features and data model
@@ -99,9 +109,9 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 - A fifth attempted reading returns the maximum-four message; a duplicate on a partially filled day returns the duplicate-slot message. Database uniqueness and the four-slot CHECK enforce both rules.
 - Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and accessibility review.
 - This is a recording and reporting tool, not clinical advice or a production medical system. Use synthetic data only.
-- With more time: automated browser tests, report trend charts, migrations and production security review. No unnecessary AI service is required for this assignment.
-- Verification status: implementation and test source committed. A dependency install, PostgreSQL integration test run, client build, fresh setup and actual screenshots/recording must be confirmed before submission. No passing test run or deployment is claimed without evidence.
+- With more time: broader automated browser and accessibility tests, report trend charts, migrations and production security review. No unnecessary AI service is required for this assignment.
+- Verification status: all four dependency-free date/validation unit tests passed on Node 22.16.0, using source files matched to their committed Git blob hashes. Check the latest GitHub Actions run for the integration, build and browser results before submission. No deployment is claimed.
 
 ## Screenshots and demo
 
-Follow [the demo checklist](docs/Demo-Checklist.md) to capture real screenshots or a 2–3 minute recording of the working application before submitting. No fabricated screenshots are included.
+Use the screenshots artifact from a passing [Verify Sweety workflow](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions) or follow [the demo checklist](docs/Demo-Checklist.md) to capture real screenshots or a 2–3 minute recording of the working application. No fabricated screenshots are included.

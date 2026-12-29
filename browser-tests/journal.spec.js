@@ -1,0 +1,80 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+
+const screenshots = path.resolve(__dirname, '../artifacts/screenshots');
+
+test('demo user can manage readings, view reports and register a private account', async ({ page }) => {
+    if (!process.env.DEMO_PASSWORD) throw new Error('Seed a disposable local app database and set DEMO_PASSWORD.');
+    await fs.mkdir(screenshots, { recursive: true });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await page.screenshot({ path: path.join(screenshots, '01-login.png'), fullPage: true });
+
+    await page.getByLabel('Email address').fill('demo@example.com');
+    await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Hello, Demo.' })).toBeVisible();
+    await expect(page.getByText('4 / 4 recorded', { exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(screenshots, '02-dashboard.png'), fullPage: true });
+
+    await page.getByLabel('Selected date').fill('2024-07-01');
+    await expect(page.getByText('0 / 4 recorded', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '+ Add reading', exact: true }).click();
+    const save = page.getByRole('button', { name: 'Save reading' });
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('Please enter a glucose value.');
+    await page.getByLabel('Glucose value (mg/dl)').fill('39');
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('Value must be between 40 and 600 mg/dl.');
+    await page.screenshot({ path: path.join(screenshots, '03-validation.png'), fullPage: true });
+    await page.getByLabel('Glucose value (mg/dl)').fill('120');
+    await save.click();
+    await expect(page.getByRole('status').filter({ hasText: 'Reading saved.' })).toBeVisible();
+    await expect(page.getByText('1 / 4 recorded', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: '+ Add reading', exact: true }).click();
+    await page.getByLabel('Glucose value (mg/dl)').fill('130');
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('reading for this date');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Readings', exact: true }).click();
+    await page.getByLabel('Show', { exact: true }).selectOption('selected');
+    await expect(page.getByRole('cell', { name: '120', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByLabel('Glucose value (mg/dl)').fill('125');
+    await save.click();
+    await expect(page.getByRole('cell', { name: '125', exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(screenshots, '04-readings.png'), fullPage: true });
+
+    await page.getByRole('button', { name: 'Reports', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Daily report' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Month-to-date report' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Monthly report' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '125', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(page.getByRole('cell', { name: '98', exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(screenshots, '05-reports.png'), fullPage: true });
+
+    await page.getByLabel('Selected date').fill('2024-07-01');
+    await page.getByRole('button', { name: 'Readings', exact: true }).click();
+    await expect(page.getByRole('cell', { name: '125', exact: true })).toBeVisible();
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByText('No readings yet. Add a glucose reading to get started.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+    await page.screenshot({ path: path.join(screenshots, '06-signup.png'), fullPage: true });
+    await page.getByLabel('Full name').fill('Browser Tester');
+    await page.getByLabel('Email address').fill('browser-' + Date.now() + '@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('Browser-test-only123!');
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Hello, Browser.' })).toBeVisible();
+    await expect(page.getByText('0 / 4 recorded', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});

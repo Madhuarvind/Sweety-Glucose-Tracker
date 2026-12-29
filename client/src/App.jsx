@@ -140,7 +140,7 @@ function Journal({ session, signOut }) {
             </div>
             {message && <p className="notice" role="status">{message}</p>}
             {error && <div className="error" role="alert">{error} <button className="text-button" onClick={refresh}>Retry</button></div>}
-            {form && <ReadingForm key={form.id || 'new'} reading={form} date={date} today={today} onSave={saveReading} onClose={() => setForm(null)} />}
+            {form && <ReadingForm key={form.id || 'new-' + (form.slot || 'morning')} reading={form} date={date} today={today} onSave={saveReading} onClose={() => setForm(null)} />}
             {loading && <div className="panel empty" role="status">Loading your journal…</div>}
             {!loading && !error && daily && history && <>
                 {view === 'Dashboard' && <>
