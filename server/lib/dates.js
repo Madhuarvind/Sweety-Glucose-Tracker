@@ -20,7 +20,9 @@ function reportRanges(date) {
     return {
         daily: { start: date, end: date },
         monthToDate: { start: monthStart, end: date },
-        monthly: { start: end.slice(0, 7) + '-01', end }
+        monthly: monthStart === '0001-01-01'
+            ? { start: null, end: null }
+            : { start: end.slice(0, 7) + '-01', end }
     };
 }
 
