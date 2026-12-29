@@ -85,7 +85,7 @@ npm run test:browser
 
 The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, the Verify Sweety workflow runs the backend tests, builds the frontend, seeds an isolated database, runs the browser flow and uploads screenshots and the generated lockfile as downloadable artifacts.
 
-See [test cases](docs/Test-Cases.md) and the [demo checklist](docs/Demo-Checklist.md). Test cases are not proof of a passing run; check the actual terminal/CI output.
+See [test cases](docs/Test-Cases.md), [verification evidence](docs/Verification.md), and the [demo checklist](docs/Demo-Checklist.md). Test cases are not proof of a passing run; check the actual terminal/CI output.
 
 ## Features and data model
 
@@ -110,7 +110,7 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 - Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and accessibility review.
 - This is a recording and reporting tool, not clinical advice or a production medical system. Use synthetic data only.
 - With more time: broader automated browser and accessibility tests, report trend charts, migrations and production security review. No unnecessary AI service is required for this assignment.
-- Verification status: all four dependency-free date/validation unit tests passed on Node 22.16.0, using source files matched to their committed Git blob hashes. Check the latest GitHub Actions run for the integration, build and browser results before submission. No deployment is claimed.
+- Verification status: [CI run 1](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467735014) passed 10/10 tests and the React production build. [Run 2](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467967560) also passed backend tests, build and demo database setup; check its final browser test status and screenshot artifact before submission. All four dependency-free unit tests also passed locally on Node 22.16.0 with Git blob hashes matched. No deployment is claimed.
 
 ## Screenshots and demo
 
