@@ -10,3 +10,11 @@
 - Month-to-date excludes later dates; monthly previous month handles January, leap February, and year boundaries.
 - Pagination when enabled; no cross-user counts.
 - Browser: sign up, login, add/edit/delete, change date, read reports, logout and reload. Verify errors render, narrow layout works.
+
+## Final regression coverage
+
+- Report statistics, rows and chart series derive from the same bounded snapshot; correct rounding and empty ranges.
+- Reject ambiguous pagination query values and confirm no-store and privacy headers.
+- Chart period selection and exact day values; CSV download contents and disabled empty export.
+- Active-view-only data fetching; reuse report response between Dashboard and Reports.
+- Locked installation, production build and Docker Compose login/seed/report smoke check.

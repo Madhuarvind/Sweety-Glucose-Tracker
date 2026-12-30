@@ -2,6 +2,8 @@
 
 Sweety is a small full-stack glucose journal for the Kenpath Junior Full Stack Developer assignment. Patients can register, sign in, record up to four glucose readings each day, edit or delete them, and review daily, month-to-date and previous-month reports.
 
+**Final verification:** [CI run 8 — passed](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750) · 20 automated tests passed · Docker smoke test passed · [Evaluation](docs/Evaluation.md) · [Actual screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750/artifacts/18257895327)
+
 ## Tech stack
 
 React + Vite, Node.js 22 + Express, PostgreSQL, bcrypt, JWT, Node test runner and Supertest. PostgreSQL is used instead of MongoDB because the assignment explicitly specifies it.
@@ -103,7 +105,7 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 
 ## Project documentation
 
-[Requirements](docs/Requirements.md) · [Project plan](docs/Project-Plan.md) · [Sprint plan](docs/Sprint-Plan.md) · [Progress tracker](docs/Progress-Tracker.md)
+[Requirements](docs/Requirements.md) · [Project plan](docs/Project-Plan.md) · [Sprint plan](docs/Sprint-Plan.md) · [Progress tracker](docs/Progress-Tracker.md) · [Final evaluation](docs/Evaluation.md)
 
 ## Notes and assumptions
 
@@ -112,15 +114,15 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 - Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and deeper accessibility review.
 - This is a recording and reporting tool, not clinical advice or a production medical system. Use synthetic data only.
 - With more time: broader automated browser and accessibility tests, migrations and production security review. No unnecessary AI service is required for this assignment.
-- Verification status: [Enhanced CI run 6](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456) passed 11 backend tests, 3 client helper tests, 2 Chromium browser scenarios, the React build, schema and seed, and the local Docker Compose smoke test. No public deployment is claimed.
+- Verification status: [final CI run 8](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750) passed 14 backend tests, 3 client helper tests, 3 browser scenarios, the React build, schema and seed, locked installation, and multi-stage Docker Compose smoke test. No public deployment is claimed.
 
 ## Screenshots and demo
 
-Download [nine actual enhanced application screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18255378968) (login, dashboard, validation, history, reports, signup, mobile, trends and export), or record a 2–3 minute walkthrough using the [demo checklist](docs/Demo-Checklist.md). All screenshots are from the running application with synthetic data. The dependency lockfile is committed at the repository root. Use `npm ci` for reproducible installs.
+Download [nine final application screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750/artifacts/18257895327) (login, dashboard, validation, history, reports, signup, mobile, trends and export), or record a 2–3 minute walkthrough using the [demo checklist](docs/Demo-Checklist.md). All screenshots are from the running application with synthetic data. The dependency lockfile is committed at the repository root. Use `npm ci` for reproducible installs.
 
 ## Enhanced version
 
-Use the monthly trend panel to switch periods, inspect exact recorded-day statistics and expand the accessible table. The CSV export includes only date, slot and value for the selected report period. All report data is authenticated and user-scoped. Missing days are not interpolated. The earlier passing run is retained in the verification history; the enhanced tests and Docker smoke check passed in run 6. Review the app personally before submitting.
+Use the monthly trend panel to switch periods, inspect exact recorded-day statistics and expand the accessible table. The CSV export includes only date, slot and value for the selected report period. All report data is authenticated and user-scoped. Missing days are not interpolated. The earlier passing runs and fixes are retained in the verification history. The final optimized build passed all automated checks in run 8. Review the app personally before submitting.
 
 ## Engineering decisions
 
