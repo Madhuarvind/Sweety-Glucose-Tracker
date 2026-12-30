@@ -164,3 +164,28 @@ test('daily, month-to-date and previous-month reports use exact dates and isolat
     assert.deepEqual(empty.body.daily.readings, []);
     assert.equal((await get('/reports?date=9999-12-31')).status, 400);
 });
+
+test('monthly trend rows respect selected date and ownership', async () => {
+    for (const [date, slot, value] of [
+        ['2024-08-03', 'dinner', 145], ['2024-08-03', 'morning', 99],
+        ['2024-08-10', 'lunch', 121], ['2024-08-11', 'morning', 200],
+        ['2024-07-31', 'breakfast', 113], ['2024-06-30', 'morning', 100]
+    ]) assert.equal((await add(tokenA, date, slot, value)).status, 201);
+    assert.equal((await add(tokenB, '2024-08-03', 'lunch', 155)).status, 201);
+    const { body } = await get('/reports?date=2024-08-10');
+    assert.deepEqual(body.periodReadings.monthToDate, [
+        { date: '2024-08-03', slot: 'morning', value: 99 },
+        { date: '2024-08-03', slot: 'dinner', value: 145 },
+        { date: '2024-08-10', slot: 'lunch', value: 121 }
+    ]);
+    assert.deepEqual(body.periodReadings.monthly, [
+        { date: '2024-07-31', slot: 'breakfast', value: 113 }
+    ]);
+    const other = await get('/reports?date=2024-08-10', tokenB);
+    assert.deepEqual(other.body.periodReadings.monthToDate, [
+        { date: '2024-08-03', slot: 'lunch', value: 155 }
+    ]);
+    assert.deepEqual(other.body.periodReadings.monthly, []);
+    const empty = await get('/reports?date=2021-02-01');
+    assert.deepEqual(empty.body.periodReadings, { monthToDate: [], monthly: [] });
+});

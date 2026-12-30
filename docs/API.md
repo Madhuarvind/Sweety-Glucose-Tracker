@@ -17,3 +17,5 @@ All endpoints are under /api. Protected routes require Authorization: Bearer TOK
 Slot values: morning, breakfast, lunch, dinner. Glucose values are whole mg/dl. Each report contains start, end, highest, lowest, average, count; daily also contains readings. Empty report statistics are null and count is zero.
 
 400 = invalid input; 401 = unauthenticated/invalid credentials; 404 = missing or not owned; 409 = duplicate email/slot or daily limit. Parameterized queries and database constraints enforce ownership and four-slot uniqueness.
+
+The report response now includes `periodReadings.monthToDate` and `periodReadings.monthly`: ordered arrays of `{ date, slot, value }` limited to the authenticated user's exact period (at most 124 readings per month). Missing days are not fabricated. The original statistics remain unchanged.
