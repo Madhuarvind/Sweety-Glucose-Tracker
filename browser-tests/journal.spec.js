@@ -98,3 +98,44 @@ test('demo user can manage readings, view reports and register a private account
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
+
+test('monthly trend, calendar navigation and CSV export work in the browser', async ({ page }) => {
+    await fs.mkdir(screenshots, { recursive: true });
+    await page.goto('/');
+    await page.getByLabel('Email address').fill('demo@example.com');
+    await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Monthly glucose trends' })).toBeVisible();
+    const dateInput = page.getByLabel('Selected date');
+    const today = await dateInput.inputValue();
+    const yesterday = new Date(Date.parse(today + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+    await page.getByRole('button', { name: 'Previous day', exact: true }).click();
+    await expect(dateInput).toHaveValue(yesterday);
+    await page.getByRole('button', { name: 'Next day', exact: true }).click();
+    await expect(dateInput).toHaveValue(today);
+    await expect(page.getByRole('button', { name: 'Next day', exact: true })).toBeDisabled();
+    await expect(page.getByRole('img', { name: /Month to date glucose trend/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Previous month', exact: true }).click();
+    await expect(page.getByRole('img', { name: /Previous month glucose trend/ })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Inspect recorded day' }).selectOption({ index: 0 });
+    await page.getByText('View exact daily values', { exact: true }).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await page.getByText('View exact daily values', { exact: true }).click();
+    await page.getByRole('region', { name: 'Monthly glucose trends' }).screenshot({ path: path.join(screenshots, '08-monthly-trends.png') });
+
+    await page.getByRole('button', { name: 'Reports', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Export readings' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Export period', exact: true }).selectOption('daily');
+    const downloadButton = page.getByRole('button', { name: /Download CSV/ });
+    const [download] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
+    expect(download.suggestedFilename()).toBe('sweety-daily-' + today + '.csv');
+    const csv = await fs.readFile(await download.path(), 'utf8');
+    expect(csv).toContain('Date,Time slot,Glucose (mg/dl)');
+    expect(csv).toContain('"' + today + '","Morning (fasting)","98"');
+    expect(csv.trim().split('\n')).toHaveLength(5);
+    expect(csv).not.toContain('demo@example.com');
+    await page.screenshot({ path: path.join(screenshots, '09-report-export.png'), fullPage: true });
+    await dateInput.fill('2022-02-02');
+    await expect(page.getByText('No trend data for this period. Record a measurement to begin.')).toBeVisible();
+    await expect(downloadButton).toBeDisabled();
+});

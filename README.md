@@ -63,7 +63,7 @@ With .env configured, run `docker compose --profile app up --build -d`. Open htt
 
 ## Tests
 
-The unit tests cover date validation, previous-month boundaries, input validation and exact glucose boundaries. The integration tests cover authentication, bcrypt, isolation, CRUD, duplicate concurrency, pagination and report math against PostgreSQL.
+The unit tests cover date validation, previous-month boundaries, input validation, exact glucose boundaries, chart aggregation, calendar navigation and CSV formatting. The integration tests cover authentication, bcrypt, isolation, CRUD, duplicate concurrency, pagination, report math and month-series ownership against PostgreSQL.
 
 Create a separate test database and configure TEST_DATABASE_URL. With the default Docker settings:
 
@@ -83,7 +83,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, the Verify Sweety workflow runs the backend tests, builds the frontend, seeds an isolated database, runs the browser flow and uploads screenshots and the generated lockfile as downloadable artifacts.
+The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, Verify Sweety runs backend and client helper tests, builds the frontend, seeds an isolated database, runs both browser scenarios, uploads screenshots and the lockfile, then smoke-tests Docker Compose on alternate local ports.
 
 See [test cases](docs/Test-Cases.md), [verification evidence](docs/Verification.md), and the [demo checklist](docs/Demo-Checklist.md). Test cases are not proof of a passing run; check the actual terminal/CI output.
 
@@ -95,7 +95,9 @@ See [test cases](docs/Test-Cases.md), [verification evidence](docs/Verification.
 - Readings CRUD and server-side validation; friendly UI feedback.
 - Daily statistics plus slot list, month-to-date and entire previous calendar month.
 - Empty reports have null statistics and a zero count, not fabricated values.
-- Optional pagination and Docker setup.
+- Optional pagination, monthly trend chart with daily average/range, date navigation and CSV export.
+- Recording coverage based on actual logged dates; no guessed or clinical interpretation of missing readings.
+- Docker Compose setup; automated smoke verification is part of CI.
 
 See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 
@@ -109,9 +111,13 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 - A fifth attempted reading returns the maximum-four message; a duplicate on a partially filled day returns the duplicate-slot message. Database uniqueness and the four-slot CHECK enforce both rules.
 - Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and accessibility review.
 - This is a recording and reporting tool, not clinical advice or a production medical system. Use synthetic data only.
-- With more time: broader automated browser and accessibility tests, report trend charts, migrations and production security review. No unnecessary AI service is required for this assignment.
+- With more time: broader automated browser and accessibility tests, migrations and production security review. No unnecessary AI service is required for this assignment.
 - Verification status: [CI run 3](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527) passed all 10 backend tests, the React production build, database setup and seed, and one complete Chromium end-to-end browser scenario. Seven actual screenshots were captured and visually reviewed. See [verification evidence](docs/Verification.md) for the failure history and fix. Docker all-in-one execution is not yet verified, and no deployment is claimed.
 
 ## Screenshots and demo
 
 Download [seven actual application screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527/artifacts/18254194185) from the passing workflow (login, dashboard, validation, history, reports, signup, mobile). Or follow [the demo checklist](docs/Demo-Checklist.md) to record a 2–3 minute walkthrough. No fabricated screenshots are included. The [generated lockfile](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527/artifacts/18253958534) is available as a CI artifact; extract it to the repository root and commit it before relying on npm ci.
+
+## Enhanced version
+
+Use the monthly trend panel to switch periods, inspect exact recorded-day statistics and expand the accessible table. The CSV export includes only date, slot and value for the selected report period. All report data is authenticated and user-scoped. Missing days are not interpolated. The earlier passing run is retained in the verification history; check the latest CI run for the enhanced build before submitting.

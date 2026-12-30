@@ -22,3 +22,12 @@ Updated 30 December 2026. Implementation and automated evidence refer to the cod
 ## Next milestone — 31 December
 
 Commit the generated dependency lockfile, verify local setup and Docker if available, review the code, capture a personal demonstration if desired and prepare the email response. Do not claim unverified deployment or a Docker run. Commit only genuine work; log actual candidate hours separately.
+
+## Enhanced version milestone
+
+| Bonus | Status |
+|---|---|
+| Monthly chart, exact day inspector and date navigation | Implemented; enhanced CI pending |
+| CSV export by report period | Implemented; enhanced CI pending |
+| Client helper and expanded browser tests | Written; enhanced CI pending |
+| Docker Compose smoke check | Configured; enhanced CI pending |

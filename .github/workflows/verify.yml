@@ -62,6 +62,21 @@ jobs:
         with:
           name: dependency-lockfile
           path: package-lock.json
+      - name: Verify optional Docker Compose deployment
+        env:
+          DB_HOST_PORT: 5433
+          APP_HOST_PORT: 3001
+        run: |
+          docker compose -p sweety-ci --profile app up --build -d
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:3001/api/health
+          docker compose -p sweety-ci --profile app exec -T app npm run db:seed
+          node scripts/docker-smoke.js
+      - name: Stop disposable Docker Compose environment
+        if: always()
+        env:
+          DB_HOST_PORT: 5433
+          APP_HOST_PORT: 3001
+        run: docker compose -p sweety-ci --profile app down -v
       - name: Save browser debug output on failure
         if: failure()
         uses: actions/upload-artifact@v4
