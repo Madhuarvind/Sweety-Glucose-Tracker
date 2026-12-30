@@ -35,3 +35,9 @@ The screenshots show login, dashboard, validation error, reading history, report
 ## Interview walkthrough topics
 
 Explain the PostgreSQL choice, allowed-slot CHECK + unique constraint, user-scoped parameterized queries, JWT and bcrypt, date-only range calculations, average rounding, and the difference between backend integration and browser verification. Explain the browser failure and accessible-label fix using the two CI runs. Describe production security limitations honestly.
+
+## Enhanced build — 30 December 2026
+
+[Run 6](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456) verified commit c967b37429d606dd8be269a2cd183339ba2917fd. Observed completed success steps: backend tests 11/11, client helper tests 3/3, production build, isolated database setup and seed, Chromium browser scenarios 2/2 (5.3 seconds), screenshot upload (9 PNGs), generated lockfile upload, and Docker Compose smoke test. The Docker smoke test started the built app and PostgreSQL on alternate local ports and verified the served frontend, demo login, database seed, and authenticated report response. This does not imply a public deployment.
+
+[Enhanced screenshot ZIP](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18255378968) · [Generated lockfile ZIP](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18256920525). The new browser scenario checks calendar navigation, trend period toggling, the recorded-day inspector, exact-values table, CSV download contents and disabled export for empty dates. The backend verifies chronological monthly series, selected-date exclusion and per-user ownership. Earlier CI evidence remains preserved. The candidate's own local review and final submission are still pending.
