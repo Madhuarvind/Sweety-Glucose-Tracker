@@ -23,12 +23,31 @@ async function seed() {
             throw new Error('Existing demo account has a different password. Use a fresh local database or the existing password.');
         }
         const today = todayInZone(process.env.APP_TIME_ZONE || 'Asia/Kolkata');
-        const previous = reportRanges(today).monthly.end;
+        const ranges = reportRanges(today);
+        const previous = ranges.monthly.end;
+        const earlier = (date, days) => {
+            const d = new Date(date + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() - days);
+            return d.toISOString().slice(0, 10);
+        };
         const samples = [
             [today, 'morning', 98], [today, 'breakfast', 126],
             [today, 'lunch', 145], [today, 'dinner', 121],
             [previous, 'morning', 102], [previous, 'lunch', 138]
         ];
+        // Synthetic sample readings from several dates illustrate the trend chart.
+        for (const [index, offset] of [2, 5, 8, 12, 16, 20].entries()) {
+            const currentDay = earlier(today, offset);
+            const previousDay = earlier(previous, offset);
+            if (currentDay >= ranges.monthToDate.start) {
+                samples.push([currentDay, 'morning', 92 + index * 3],
+                    [currentDay, 'lunch', 137 + (index % 3) * 7]);
+            }
+            if (previousDay >= ranges.monthly.start) {
+                samples.push([previousDay, 'morning', 97 + index * 2],
+                    [previousDay, 'dinner', 142 - index * 3]);
+            }
+        }
         for (const [date, slot, value] of samples) {
             await client.query('INSERT INTO readings (user_id, reading_date, time_slot, glucose_value) VALUES ($1, $2, $3, $4) ON CONFLICT (user_id, reading_date, time_slot) DO NOTHING', [user.id, date, slot, value]);
         }

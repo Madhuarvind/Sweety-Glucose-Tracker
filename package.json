@@ -14,9 +14,10 @@
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "start": "npm start -w server",
-    "test": "npm test -w server",
+    "test": "npm test -w server && npm run test:client",
     "build": "npm run build -w client",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:client": "node --test client/tests/*.test.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.1"

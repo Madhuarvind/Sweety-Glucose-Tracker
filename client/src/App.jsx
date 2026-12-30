@@ -6,6 +6,9 @@ import Brand from './components/Brand';
 import ReadingForm from './components/ReadingForm';
 import ReadingTable from './components/ReadingTable';
 import Report, { Stats } from './components/Report';
+import TrendChart from './components/TrendChart';
+import ReportExport from './components/ReportExport';
+import { shiftDay } from './lib/analytics.js';
 
 const sessionKey = 'sweety-session';
 
@@ -135,7 +138,11 @@ function Journal({ session, signOut }) {
             </header>
             <div className="date-toolbar panel">
                 <label htmlFor="selected-date">Selected date<input id="selected-date" type="date" value={date} max={today} onChange={event => chooseDate(event.target.value)} /></label>
-                <button className="button secondary" onClick={() => chooseDate(today)}>Today</button>
+                <div className="date-actions">
+                    <button className="button secondary" aria-label="Previous day" disabled={date === '0001-01-01'} onClick={() => chooseDate(shiftDay(date, -1))}>←</button>
+                    <button className="button secondary" onClick={() => chooseDate(today)}>Today</button>
+                    <button className="button secondary" aria-label="Next day" disabled={date >= today} onClick={() => chooseDate(shiftDay(date, 1))}>→</button>
+                </div>
                 <span className="date-caption">{formatDate(date)} · {session.timeZone}</span>
             </div>
             {message && <p className="notice" role="status">{message}</p>}
@@ -160,6 +167,7 @@ function Journal({ session, signOut }) {
                             </div>;
                         })}</div>
                     </section>
+                    <TrendChart reports={reports} />
                     <Report title="Month to date" description="THIS MONTH" report={reports.monthToDate} />
                 </>}
                 {view === 'Readings' && <section className="panel">
@@ -170,6 +178,8 @@ function Journal({ session, signOut }) {
                     <div className="pagination"><button className="button secondary small" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {pages}</span><button className="button secondary small" disabled={page >= pages} onClick={() => setPage(value => value + 1)}>Next</button></div>
                 </section>}
                 {view === 'Reports' && <>
+                    <ReportExport reports={reports} />
+                    <TrendChart reports={reports} />
                     <Report title="Daily report" description="SELECTED DATE" report={daily}><h3 className="report-list-heading">Daily readings</h3><ReadingTable readings={daily.readings} /></Report>
                     <Report title="Month-to-date report" description="FIRST DAY TO SELECTED DATE" report={reports.monthToDate} />
                     <Report title="Monthly report" description="ENTIRE PREVIOUS MONTH" report={reports.monthly} />
