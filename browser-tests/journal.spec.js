@@ -18,6 +18,14 @@ test('demo user can manage readings, view reports and register a private account
     await expect(page.getByRole('heading', { name: 'Hello, Demo.' })).toBeVisible();
     await expect(page.getByText('4 / 4 recorded', { exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(screenshots, '02-dashboard.png'), fullPage: true });
+    await page.getByRole('button', { name: '+ Add reading', exact: true }).click();
+    await page.getByLabel('Glucose value (mg/dl)').fill('130');
+    await page.getByRole('button', { name: 'Save reading' }).click();
+    await expect(page.getByRole('alert')).toContainText('You can add only 4 readings per day.');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+    await page.reload();
+    await expect(page.getByText('4 / 4 recorded', { exact: true })).toBeVisible();
 
     await page.getByLabel('Selected date').fill('2024-07-01');
     await expect(page.getByText('0 / 4 recorded', { exact: true })).toBeVisible();
@@ -30,6 +38,10 @@ test('demo user can manage readings, view reports and register a private account
     await expect(page.getByRole('alert')).toContainText('Value must be between 40 and 600 mg/dl.');
     await page.screenshot({ path: path.join(screenshots, '03-validation.png'), fullPage: true });
     await page.getByLabel('Glucose value (mg/dl)').fill('120');
+    await page.getByLabel('Date', { exact: true }).fill('9999-12-31');
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('Date cannot be in the future.');
+    await page.getByLabel('Date', { exact: true }).fill('2024-07-01');
     await save.click();
     await expect(page.getByRole('status').filter({ hasText: 'Reading saved.' })).toBeVisible();
     await expect(page.getByText('1 / 4 recorded', { exact: true })).toBeVisible();
@@ -41,7 +53,7 @@ test('demo user can manage readings, view reports and register a private account
     await page.getByRole('button', { name: 'Close', exact: true }).click();
 
     await page.getByRole('button', { name: 'Readings', exact: true }).click();
-    await page.getByLabel('Show', { exact: true }).selectOption('selected');
+    await page.getByRole('combobox', { name: 'Show readings', exact: true }).selectOption('selected');
     await expect(page.getByRole('cell', { name: '120', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByLabel('Glucose value (mg/dl)').fill('125');
@@ -64,6 +76,14 @@ test('demo user can manage readings, view reports and register a private account
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(page.getByText('No readings yet. Add a glucose reading to get started.')).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Dashboard', exact: true }).click();
+    await page.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(page.getByText('4 / 4 recorded', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: path.join(screenshots, '07-mobile-dashboard.png'), fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 1000 });
 
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByRole('button', { name: 'Create account', exact: true }).click();

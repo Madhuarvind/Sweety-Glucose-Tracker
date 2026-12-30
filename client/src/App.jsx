@@ -164,7 +164,7 @@ function Journal({ session, signOut }) {
                 </>}
                 {view === 'Readings' && <section className="panel">
                     <div className="section-heading"><div><span className="eyebrow">READING HISTORY</span><h2>{history.total} {history.total === 1 ? 'reading' : 'readings'}</h2></div>
-                        <label className="filter-label">Show<select value={historyFilter} onChange={event => { setHistoryFilter(event.target.value); setPage(1); }}><option value="all">All dates</option><option value="selected">Selected date</option></select></label>
+                        <div className="filter-label"><label htmlFor="history-filter">Show readings</label><select id="history-filter" value={historyFilter} onChange={event => { setHistoryFilter(event.target.value); setPage(1); }}><option value="all">All dates</option><option value="selected">Selected date</option></select></div>
                     </div>
                     <ReadingTable readings={history.readings} onEdit={openForm} onDelete={deleteReading} busy={deleting} />
                     <div className="pagination"><button className="button secondary small" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {pages}</span><button className="button secondary small" disabled={page >= pages} onClick={() => setPage(value => value + 1)}>Next</button></div>

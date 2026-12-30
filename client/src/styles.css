@@ -150,3 +150,6 @@ td { min-width: 100px; }
     .stat { padding: 13px; }
     .slot-grid { grid-template-columns: 1fr; }
 }
+
+/* Keep visible labels independent of select option text for assistive technology. */
+.filter-label, .field { display: grid; gap: 7px; }
