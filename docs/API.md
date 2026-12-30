@@ -19,3 +19,7 @@ Slot values: morning, breakfast, lunch, dinner. Glucose values are whole mg/dl. 
 400 = invalid input; 401 = unauthenticated/invalid credentials; 404 = missing or not owned; 409 = duplicate email/slot or daily limit. Parameterized queries and database constraints enforce ownership and four-slot uniqueness.
 
 The report response now includes `periodReadings.monthToDate` and `periodReadings.monthly`: ordered arrays of `{ date, slot, value }` limited to the authenticated user's exact period (at most 124 readings per month). Missing days are not fabricated. The original statistics remain unchanged.
+
+## Report query optimization
+
+The report endpoint uses one bounded, owner-filtered database query covering the previous month and selected month-to-date. All statistics and chart/export rows are derived from that same statement snapshot, keeping counts consistent during concurrent edits. The four-slot invariant bounds the result to 248 rows. This is a reduction from six SQL statements to one; no latency or throughput improvement is claimed without benchmarking.

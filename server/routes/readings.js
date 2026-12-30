@@ -29,8 +29,10 @@ function readingsRoutes(pool, config) {
     router.get('/', asyncRoute(async (req, res) => {
         const { date } = req.query;
         if (date !== undefined) validateDate(date, config.timeZone);
-        const page = req.query.page === undefined ? 1 : Number(req.query.page);
-        const limit = req.query.limit === undefined ? 20 : Number(req.query.limit);
+        const parsePage = (value, fallback) => value === undefined
+            ? fallback : typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+        const page = parsePage(req.query.page, 1);
+        const limit = parsePage(req.query.limit, 20);
         if (!Number.isInteger(page) || page < 1 || page > 1000000 ||
             !Number.isInteger(limit) || limit < 1 || limit > 100) {
             throw new HttpError(400, 'Page must be positive and limit must be between 1 and 100.');

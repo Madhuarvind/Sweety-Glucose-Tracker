@@ -189,3 +189,18 @@ test('monthly trend rows respect selected date and ownership', async () => {
     const empty = await get('/reports?date=2021-02-01');
     assert.deepEqual(empty.body.periodReadings, { monthToDate: [], monthly: [] });
 });
+
+test('private API responses are not cached and pagination rejects ambiguous input', async () => {
+    const result = await get('/reports?date=2024-08-10');
+    assert.equal(result.headers['cache-control'], 'no-store');
+    assert.equal(result.headers['x-content-type-options'], 'nosniff');
+    assert.equal(result.headers['x-frame-options'], 'DENY');
+    assert.equal(result.headers['referrer-policy'], 'no-referrer');
+    for (const query of ['page=1&page=2', 'page=1e2', 'page[]=1', 'limit=2.5', 'limit=101']) {
+        assert.equal((await get('/readings?' + query)).status, 400);
+    }
+    const invalid = await api.post('/api/readings').set('Authorization', auth(tokenA))
+        .set('Content-Type', 'application/json').send('{invalid');
+    assert.equal(invalid.status, 400);
+    assert.equal(invalid.headers['cache-control'], 'no-store');
+});
