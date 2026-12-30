@@ -1,30 +1,37 @@
 # Verification evidence
 
-Date: 29 December 2026.
+## Day 1 — 29 December 2026
 
-## Automated results
+- [Run 1](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467735014): dependency installation, 10 backend tests (6 integration + 4 unit) and production Vite build passed.
+- [Run 2](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467967560): backend tests, build and demo database setup passed. Browser walkthrough failed at reading-history filter selection (Playwright could not find the expected exact accessible label). Screenshot upload was skipped. The failure is retained in the CI history.
 
-[GitHub Actions run 1](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467735014), commit 7b1659907f4a835f46ac5c4d197ab94ee293be31: completed successfully.
+## Day 2 — 30 December 2026
 
-- Dependency install: passed.
-- Node test runner: 10 passed, 0 failed, 0 skipped.
-- Six PostgreSQL integration test groups and four pure date/validation test groups.
-- Production Vite build: passed.
-- Generated lockfile: uploaded to the run's artifacts (this is from the pre-browser-test commit).
+[Fix commit b9b9f1f](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/commit/b9b9f1fc7fc7e52ca941b55a1bd618b7c34a7fff) explicitly associates the reading-history and time-slot labels with their dropdowns; the browser test uses the filter's accessible name. It also adds checks for the fifth reading, future dates, session reload, and mobile overflow.
 
-[GitHub Actions run 2](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52467967560), commit 7fee0e8b46b0e0c220c4627faecc3250f28d7bd5: dependency install, backend tests, React build and isolated browser database setup/seed passed at the time of writing. Browser verification and screenshot artifact completion must be checked on the run page.
+[Run 3](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527) completed successfully:
+- Backend: 10 passed, 0 failed, 0 skipped.
+- Vite production build: passed.
+- PostgreSQL schema and synthetic seed: passed.
+- Chromium end-to-end browser walkthrough: 1 passed (3.8s reported by Playwright).
+- Seven screenshots from the actual running application: uploaded, downloaded and visually reviewed.
+- Dependency lockfile generated and uploaded; version 3, 250 package entries, matches workspace manifests. Still needs to be committed at repository root.
 
-## Candidate checklist before submission
+### Evidence
 
-- Pull the latest main branch and configure the local .env without committing secrets.
-- Start the database, run schema setup and demo seed, run both servers, and sign in.
-- Personally exercise registration, login, CRUD, all five validation rules, and the three reports. Verify a second account cannot see the first account's records.
-- Run npm test against a separate test database; run npm run build.
-- Verify the latest browser test results. Download actual screenshots from the successful workflow or capture a personal recording.
-- Generate and commit the current package-lock.json using npm install, or use the artifact from the matching commit.
-- Docker bonus: test docker compose --profile app up --build before claiming that the Docker path is verified.
-- Review all code and notes, and submit the public repository URL and screenshots/recording in the original hiring email thread.
+- [Actual screenshots ZIP](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527/artifacts/18254194185) (7 PNGs)
+- [Generated dependency lockfile ZIP](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52782759527/artifacts/18253958534)
 
-## Walkthrough topics
+The screenshots show login, dashboard, validation error, reading history, reports, signup and a 390px-wide mobile dashboard. These are synthetic data, not actual patient records. The workflow artifacts expire on 30 March 2027; save them locally for the assignment.
 
-Explain why PostgreSQL was used, why unique(user_id, reading_date, time_slot) is a stronger guarantee than a count alone, how JWT identity is applied to queries, why date-only values avoid timezone drift, and how the report ranges and averages are calculated. Discuss the tradeoffs in Notes and the difference between passing automated tests and manual acceptance.
+### Before submission
+
+1. Pull main. Download and extract the generated package-lock.json to the repository root, then commit it. Use npm ci for reproducible installs.
+2. Personally run the app and understand the code. Test register/login, CRUD, all five validation rules and the three reporting periods. Confirm a separate account cannot access another user's readings.
+3. Docker Compose all-in-one path remains unverified; verify if claiming this bonus as working.
+4. Save actual screenshots or record a 2–3 minute walkthrough. Review README and notes.
+5. Reply to the original assignment email by 1 January 2027 with the repository link and screenshots or recording.
+
+## Interview walkthrough topics
+
+Explain the PostgreSQL choice, allowed-slot CHECK + unique constraint, user-scoped parameterized queries, JWT and bcrypt, date-only range calculations, average rounding, and the difference between backend integration and browser verification. Explain the browser failure and accessible-label fix using the two CI runs. Describe production security limitations honestly.
