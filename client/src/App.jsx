@@ -9,6 +9,7 @@ import Report, { Stats } from './components/Report';
 import TrendChart from './components/TrendChart';
 import ReportExport from './components/ReportExport';
 import { shiftDay } from './lib/analytics.js';
+import useJournalData from './hooks/useJournalData';
 
 const sessionKey = 'sweety-session';
 
@@ -45,15 +46,20 @@ function Journal({ session, signOut }) {
     const [view, setView] = useState('Dashboard');
     const [historyFilter, setHistoryFilter] = useState('all');
     const [page, setPage] = useState(1);
-    const [reports, setReports] = useState(null);
-    const [history, setHistory] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [actionError, setActionError] = useState('');
     const [message, setMessage] = useState('');
     const [form, setForm] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [revision, setRevision] = useState(0);
     const token = session.token;
+    const busy = saving || deleting;
+    const historyView = view === 'Readings';
+    const historyQuery = '?page=' + page + '&limit=20' + (historyFilter === 'selected' ? '&date=' + date : '');
+    const requestPath = historyView ? '/readings' + historyQuery : '/reports?date=' + date;
+    const { data, loading, error: loadError } = useJournalData(requestPath, token, revision, signOut);
+    const reports = historyView ? null : data;
+    const history = historyView ? data : null;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -65,37 +71,17 @@ function Journal({ session, signOut }) {
         return () => { controller.abort(); window.removeEventListener('focus', syncDate); };
     }, []);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        setLoading(true);
-        setError('');
-        const query = '?page=' + page + '&limit=20' + (historyFilter === 'selected' ? '&date=' + date : '');
-        Promise.all([
-            request('/reports?date=' + date, { token, signal: controller.signal }),
-            request('/readings' + query, { token, signal: controller.signal })
-        ]).then(([report, list]) => {
-            if (controller.signal.aborted) return;
-            setReports(report);
-            setHistory(list);
-        }).catch(error => {
-            if (controller.signal.aborted) return;
-            if (error.status === 401) signOut('Your session expired. Please sign in again.');
-            else setError(error.message);
-        }).finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-        });
-        return () => controller.abort();
-    }, [token, date, page, historyFilter, revision, signOut]);
-
-    function refresh() { setRevision(value => value + 1); }
+    function refresh() { setActionError(''); setRevision(value => value + 1); }
     function chooseDate(value) {
-        if (value && value <= today) { setDate(value); setPage(1); setForm(null); setMessage(''); }
+        if (!busy && value && value <= today) { setDate(value); setPage(1); setForm(null); setMessage(''); setActionError(''); }
     }
     function navigate(next) {
-        setView(next); setForm(null); setMessage('');
+        if (!busy) { setView(next); setForm(null); setMessage(''); setActionError(''); }
     }
-    function openForm(reading = {}) { setForm(reading); setMessage(''); }
+    function openForm(reading = {}) { if (!busy) { setForm(reading); setMessage(''); setActionError(''); } }
     async function saveReading(body, id) {
+        setSaving(true);
+        setActionError('');
         try {
             await request('/readings' + (id ? '/' + id : ''), { token, method: id ? 'PUT' : 'POST', body });
             setForm(null); setDate(body.date); setPage(1); refresh();
@@ -103,17 +89,17 @@ function Journal({ session, signOut }) {
         } catch (error) {
             if (error.status === 401) signOut('Your session expired. Please sign in again.');
             throw error;
-        }
+        } finally { setSaving(false); }
     }
     async function deleteReading(reading) {
         if (!window.confirm('Delete the ' + slotLabel(reading.slot) + ' reading for ' + formatDate(reading.date) + '?')) return;
-        setDeleting(true); setError(''); setMessage('');
+        setDeleting(true); setActionError(''); setMessage('');
         try {
             await request('/readings/' + reading.id, { token, method: 'DELETE' });
             setPage(1); refresh(); setMessage('Reading deleted.');
         } catch (error) {
             if (error.status === 401) signOut('Your session expired. Please sign in again.');
-            else setError(error.message);
+            else setActionError(error.message);
         } finally { setDeleting(false); }
     }
 
@@ -124,7 +110,7 @@ function Journal({ session, signOut }) {
         <aside className="sidebar">
             <Brand />
             <nav aria-label="Main navigation">
-                {['Dashboard', 'Readings', 'Reports'].map(item => <button type="button" key={item} className={'nav-link ' + (view === item ? 'active' : '')} onClick={() => navigate(item)} aria-current={view === item ? 'page' : undefined}><span className="nav-icon" aria-hidden="true">{item === 'Dashboard' ? '▦' : item === 'Readings' ? '≡' : '▥'}</span>{item}</button>)}
+                {['Dashboard', 'Readings', 'Reports'].map(item => <button type="button" key={item} className={'nav-link ' + (view === item ? 'active' : '')} onClick={() => navigate(item)} disabled={busy} aria-current={view === item ? 'page' : undefined}><span className="nav-icon" aria-hidden="true">{item === 'Dashboard' ? '▦' : item === 'Readings' ? '≡' : '▥'}</span>{item}</button>)}
             </nav>
             <div className="sidebar-footer">
                 <div className="profile"><span className="avatar">{name.charAt(0).toUpperCase()}</span><div><strong>{session.user.name}</strong><small>Personal journal</small></div></div>
@@ -134,22 +120,23 @@ function Journal({ session, signOut }) {
         <main className="main-content">
             <header className="page-header">
                 <div><span className="eyebrow">PERSONAL GLUCOSE JOURNAL</span><h1>{view === 'Dashboard' ? 'Hello, ' + name + '.' : view === 'Readings' ? 'Your readings' : 'Glucose reports'}</h1><p className="muted">{view === 'Dashboard' ? 'Keep track of your daily measurements.' : view === 'Readings' ? 'Manage and review your recorded measurements.' : 'Review patterns across the selected day and months.'}</p></div>
-                <button className="button primary" onClick={() => openForm()} disabled={deleting}>+ Add reading</button>
+                <button className="button primary" onClick={() => openForm()} disabled={busy}>+ Add reading</button>
             </header>
             <div className="date-toolbar panel">
-                <label htmlFor="selected-date">Selected date<input id="selected-date" type="date" value={date} max={today} onChange={event => chooseDate(event.target.value)} /></label>
+                <label htmlFor="selected-date">Selected date<input id="selected-date" type="date" value={date} max={today} disabled={busy} onChange={event => chooseDate(event.target.value)} /></label>
                 <div className="date-actions">
-                    <button className="button secondary" aria-label="Previous day" disabled={date === '0001-01-01'} onClick={() => chooseDate(shiftDay(date, -1))}>←</button>
-                    <button className="button secondary" onClick={() => chooseDate(today)}>Today</button>
-                    <button className="button secondary" aria-label="Next day" disabled={date >= today} onClick={() => chooseDate(shiftDay(date, 1))}>→</button>
+                    <button className="button secondary" aria-label="Previous day" disabled={busy || date === '0001-01-01'} onClick={() => chooseDate(shiftDay(date, -1))}>←</button>
+                    <button className="button secondary" disabled={busy} onClick={() => chooseDate(today)}>Today</button>
+                    <button className="button secondary" aria-label="Next day" disabled={busy || date >= today} onClick={() => chooseDate(shiftDay(date, 1))}>→</button>
                 </div>
                 <span className="date-caption">{formatDate(date)} · {session.timeZone}</span>
             </div>
             {message && <p className="notice" role="status">{message}</p>}
-            {error && <div className="error" role="alert">{error} <button className="text-button" onClick={refresh}>Retry</button></div>}
+            {loadError && <div className="error" role="alert">{loadError} <button className="text-button" onClick={refresh}>Retry</button></div>}
+            {actionError && <div className="error" role="alert">{actionError}</div>}
             {form && <ReadingForm key={form.id || 'new-' + (form.slot || 'morning')} reading={form} date={date} today={today} onSave={saveReading} onClose={() => setForm(null)} />}
             {loading && <div className="panel empty" role="status">Loading your journal…</div>}
-            {!loading && !error && daily && history && <>
+            {!loading && !loadError && data && <>
                 {view === 'Dashboard' && <>
                     <section className="overview-heading"><div><span className="eyebrow">DAILY OVERVIEW</span><h2>{formatDate(date)}</h2></div><span className="status-pill">{daily.count} / 4 recorded</span></section>
                     <Stats report={daily} />
@@ -163,7 +150,7 @@ function Journal({ session, signOut }) {
                                 <div className="slot-top"><span className="slot-number">0{index + 1}</span><span className={'status-pill ' + (reading ? '' : 'pending')}>{reading ? 'Recorded' : 'Not recorded'}</span></div>
                                 <h3>{slot.label}</h3>
                                 <div className="slot-value">{reading ? reading.value : '—'} <small>mg/dl</small></div>
-                                <button className="button secondary small" disabled={deleting} onClick={() => openForm(reading || { slot: slot.key })}>{reading ? 'Edit reading' : 'Add reading'}</button>
+                                <button className="button secondary small" disabled={busy} onClick={() => openForm(reading || { slot: slot.key })}>{reading ? 'Edit reading' : 'Add reading'}</button>
                             </div>;
                         })}</div>
                     </section>
@@ -172,10 +159,10 @@ function Journal({ session, signOut }) {
                 </>}
                 {view === 'Readings' && <section className="panel">
                     <div className="section-heading"><div><span className="eyebrow">READING HISTORY</span><h2>{history.total} {history.total === 1 ? 'reading' : 'readings'}</h2></div>
-                        <div className="filter-label"><label htmlFor="history-filter">Show readings</label><select id="history-filter" value={historyFilter} onChange={event => { setHistoryFilter(event.target.value); setPage(1); }}><option value="all">All dates</option><option value="selected">Selected date</option></select></div>
+                        <div className="filter-label"><label htmlFor="history-filter">Show readings</label><select id="history-filter" disabled={busy} value={historyFilter} onChange={event => { setHistoryFilter(event.target.value); setPage(1); }}><option value="all">All dates</option><option value="selected">Selected date</option></select></div>
                     </div>
-                    <ReadingTable readings={history.readings} onEdit={openForm} onDelete={deleteReading} busy={deleting} />
-                    <div className="pagination"><button className="button secondary small" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {pages}</span><button className="button secondary small" disabled={page >= pages} onClick={() => setPage(value => value + 1)}>Next</button></div>
+                    <ReadingTable readings={history.readings} onEdit={openForm} onDelete={deleteReading} busy={busy} />
+                    <div className="pagination"><button className="button secondary small" disabled={busy || page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><span>Page {page} of {pages}</span><button className="button secondary small" disabled={busy || page >= pages} onClick={() => setPage(value => value + 1)}>Next</button></div>
                 </section>}
                 {view === 'Reports' && <>
                     <ReportExport reports={reports} />

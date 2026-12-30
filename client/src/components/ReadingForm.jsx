@@ -41,9 +41,9 @@ export default function ReadingForm({ reading, date, today, onSave, onClose }) {
         {error && <p className="error" role="alert">{error}</p>}
         <form noValidate onSubmit={submit}>
             <div className="form-grid">
-                <label>Date<input type="date" name="date" max={today} value={form.date} onChange={change} required /></label>
-                <div className="field"><label htmlFor="reading-slot">Time slot</label><select id="reading-slot" name="slot" value={form.slot} onChange={change}>{slots.map(slot => <option key={slot.key} value={slot.key}>{slot.label}</option>)}</select></div>
-                <label>Glucose value (mg/dl)<input name="value" type="number" inputMode="numeric" min={40} max={600} step={1} value={form.value} onChange={change} placeholder="e.g. 120" required autoFocus /></label>
+                <label>Date<input type="date" name="date" disabled={busy} max={today} value={form.date} onChange={change} required /></label>
+                <div className="field"><label htmlFor="reading-slot">Time slot</label><select id="reading-slot" name="slot" disabled={busy} value={form.slot} onChange={change}>{slots.map(slot => <option key={slot.key} value={slot.key}>{slot.label}</option>)}</select></div>
+                <label>Glucose value (mg/dl)<input name="value" disabled={busy} type="number" inputMode="numeric" min={40} max={600} step={1} value={form.value} onChange={change} placeholder="e.g. 120" required autoFocus /></label>
             </div>
             <div className="form-footer">
                 <small className="muted">One whole-number reading per slot per day. Range: 40–600 mg/dl.</small>

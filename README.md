@@ -13,7 +13,7 @@ Prerequisites: Node.js 22+, npm, Git and PostgreSQL 16 (or Docker).
 ```sh
 git clone https://github.com/Madhuarvind/Sweety-Glucose-Tracker.git
 cd Sweety-Glucose-Tracker
-npm install
+npm ci
 ```
 
 Copy the environment template: on PowerShell, run `Copy-Item .env.example .env`; on macOS/Linux, run `cp .env.example .env`.
@@ -83,7 +83,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, Verify Sweety runs backend and client helper tests, builds the frontend, seeds an isolated database, runs both browser scenarios, uploads screenshots and the lockfile, then smoke-tests Docker Compose on alternate local ports.
+The browser test starts the built app on port 3000 and saves actual screenshots to artifacts/screenshots/. On GitHub Actions, Verify Sweety runs backend and client helper tests, builds the frontend, seeds an isolated database, runs the browser scenarios, uploads screenshots and the lockfile, then smoke-tests Docker Compose on alternate local ports.
 
 See [test cases](docs/Test-Cases.md), [verification evidence](docs/Verification.md), and the [demo checklist](docs/Demo-Checklist.md). Test cases are not proof of a passing run; check the actual terminal/CI output.
 
@@ -109,15 +109,22 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 
 - Dates use YYYY-MM-DD with an application calendar timezone (APP_TIME_ZONE, default Asia/Kolkata). Reports use calendar dates rather than timestamp conversions. The selected date cannot be in the future. The previous month is based on the selected date, not the current date.
 - A fifth attempted reading returns the maximum-four message; a duplicate on a partially filled day returns the duplicate-slot message. Database uniqueness and the four-slot CHECK enforce both rules.
-- Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and accessibility review.
+- Registration uses case-normalized email, minimum 8 characters and bcrypt's 72-byte limit. The UI keeps the expiring JWT in sessionStorage; signing out clears it from the tab. Production hardening would include HTTPS, HttpOnly secure cookies with CSRF protection, rate limiting and token revocation, monitoring and deeper accessibility review.
 - This is a recording and reporting tool, not clinical advice or a production medical system. Use synthetic data only.
 - With more time: broader automated browser and accessibility tests, migrations and production security review. No unnecessary AI service is required for this assignment.
 - Verification status: [Enhanced CI run 6](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456) passed 11 backend tests, 3 client helper tests, 2 Chromium browser scenarios, the React build, schema and seed, and the local Docker Compose smoke test. No public deployment is claimed.
 
 ## Screenshots and demo
 
-Download [nine actual enhanced application screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18255378968) (login, dashboard, validation, history, reports, signup, mobile, trends and export), or record a 2–3 minute walkthrough using the [demo checklist](docs/Demo-Checklist.md). All screenshots are from the running application with synthetic data. The [generated lockfile](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18256920525) can be extracted and committed at the repository root before using npm ci.
+Download [nine actual enhanced application screenshots](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52787761456/artifacts/18255378968) (login, dashboard, validation, history, reports, signup, mobile, trends and export), or record a 2–3 minute walkthrough using the [demo checklist](docs/Demo-Checklist.md). All screenshots are from the running application with synthetic data. The dependency lockfile is committed at the repository root. Use `npm ci` for reproducible installs.
 
 ## Enhanced version
 
 Use the monthly trend panel to switch periods, inspect exact recorded-day statistics and expand the accessible table. The CSV export includes only date, slot and value for the selected report period. All report data is authenticated and user-scoped. Missing days are not interpolated. The earlier passing run is retained in the verification history; the enhanced tests and Docker smoke check passed in run 6. Review the app personally before submitting.
+
+## Engineering decisions
+
+- Report generation uses one indexed, user-scoped date-range query; all report statistics and chart/export data come from the same query snapshot. At most 248 rows can match. No runtime speed benchmark is claimed.
+- The frontend fetches the resource needed by the active view. Dashboard and Reports reuse the same report response; history is requested only when needed. Cancelled requests do not overwrite current state.
+- The committed lockfile pins the workspace dependency graph. CI and the multi-stage Docker image use `npm ci`; the runtime image installs only production dependencies.
+- The API uses strict integer pagination parameters, no-store response headers for private data, and basic anti-framing and referrer safeguards. These are not a substitute for a full production security review.

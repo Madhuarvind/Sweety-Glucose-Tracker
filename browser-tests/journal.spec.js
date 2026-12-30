@@ -139,3 +139,27 @@ test('monthly trend, calendar navigation and CSV export work in the browser', as
     await expect(page.getByText('No trend data for this period. Record a measurement to begin.')).toBeVisible();
     await expect(downloadButton).toBeDisabled();
 });
+
+test('active views request only their own data', async ({ page }) => {
+    const requests = [];
+    page.on('request', req => {
+        if (req.method() !== 'GET') return;
+        const url = new URL(req.url());
+        if (url.pathname === '/api/reports' || url.pathname === '/api/readings') requests.push(url.pathname);
+    });
+    await page.goto('/');
+    await page.getByLabel('Email address').fill('demo@example.com');
+    await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Monthly glucose trends' })).toBeVisible();
+    expect(requests).toContain('/api/reports');
+    expect(requests).not.toContain('/api/readings');
+    const reportRequests = requests.filter(path => path === '/api/reports').length;
+    await page.getByRole('button', { name: 'Reports', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Export readings' })).toBeVisible();
+    expect(requests.filter(path => path === '/api/reports')).toHaveLength(reportRequests);
+    await page.getByRole('button', { name: 'Readings', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: 'Show readings' })).toBeVisible();
+    expect(requests).toContain('/api/readings');
+    expect(requests.filter(path => path === '/api/reports')).toHaveLength(reportRequests);
+});
