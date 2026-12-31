@@ -105,7 +105,7 @@ See [API reference](docs/API.md) and [ER diagram](docs/ER-Diagram.md).
 
 ## Project documentation
 
-[Requirements](docs/Requirements.md) · [Project plan](docs/Project-Plan.md) · [Sprint plan](docs/Sprint-Plan.md) · [Progress tracker](docs/Progress-Tracker.md) · [Final evaluation](docs/Evaluation.md)
+[Requirements](docs/Requirements.md) · [Project plan](docs/Project-Plan.md) · [Sprint plan](docs/Sprint-Plan.md) · [Progress tracker](docs/Progress-Tracker.md) · [Final evaluation](docs/Evaluation.md) · [Submission checklist](docs/Submission-Checklist.md) · [Engineering walkthrough](docs/Engineering-Walkthrough.md)
 
 ## Notes and assumptions
 

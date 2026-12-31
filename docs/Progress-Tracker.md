@@ -1,6 +1,6 @@
 # Progress tracker — final engineering review
 
-Updated 30 December 2026. [Final CI run 8](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750) verified the optimized implementation.
+Final handoff reviewed 31 December 2026. [Final CI run 8](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750) verified the optimized implementation.
 
 | Milestone | Status | Evidence |
 |---|---|---|
@@ -20,6 +20,8 @@ Updated 30 December 2026. [Final CI run 8](https://github.com/Madhuarvind/Sweety
 | Docker Compose | Passed | Multi-stage image smoke test |
 | Actual screenshots | 9 captured | [Artifact](https://github.com/Madhuarvind/Sweety-Glucose-Tracker/actions/runs/52790114750/artifacts/18257895327) |
 | Evaluation and final documentation | Done | [Evaluation](Evaluation.md) |
+| Submission checklist and screenshot archive review | Done | [Submission checklist](Submission-Checklist.md) |
+| Engineering walkthrough guide | Done | [Engineering walkthrough](Engineering-Walkthrough.md) |
 | Candidate personal walkthrough | Pending | Candidate reviews and runs app |
 | Email submission | Pending | Deadline: 1 January 2027 |
 
